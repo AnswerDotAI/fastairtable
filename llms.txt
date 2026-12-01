@@ -32,6 +32,7 @@ Mode|Behavior
 - `resolve_links=True` batch-replaces linked `rec...` IDs with linked primary-field values
 - Airtable caps requests at 5 req/s per base (30s HTTP 429 lockout); pass custom `transport=` when pacing or 429 retry is needed
 - `sync=True` makes raw REST ops blocking while `Base`/`Table` helpers stay async
+- sandbox (`safepyrun`): only read ops (`GET`/`HEAD` and `POST .../listRecords` against `api.airtable.com`) are allowed by default; write, delete, and upload methods raise `PermissionError` from `pyskills` (not a token scope error) unless explicitly opted in with `allow(...)`
 - Airtable's API cannot delete bases, tables, or fields—only records; confirm before mutating live data
 
 ## API

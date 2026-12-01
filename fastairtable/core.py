@@ -9,7 +9,6 @@ from typing import Literal
 from fastcore.meta import delegates
 from fastcore.utils import *
 from fastspec.oapi import OpenAPIClient
-from pyskills import allow
 
 from .formula import Expr, combine_formulas
 from .spec import BASE_URL, CONTENT_URL, airtable_spec
@@ -291,7 +290,6 @@ class AirtableClient(OpenAPIClient):
         return Base(self, bid, (await self.meta.list_tables(bid)).get('tables') or [], name=bname)
 
 
-@allow
 @delegates(OpenAPIClient)
 def airtable_client(
     api_key: str = None, # Airtable Personal Access Token; defaults to `AIRTABLE_API_KEY`
@@ -303,6 +301,4 @@ def airtable_client(
     key = ifnone(api_key, os.getenv('AIRTABLE_API_KEY'))
     hdrs = dict(headers or {})
     if key: hdrs.setdefault('Authorization', f'Bearer {key}')
-    cli = AirtableClient(airtable_spec(), base_url=base_url, headers=hdrs, **kwargs)
-    allow(cli)
-    return cli
+    return AirtableClient(airtable_spec(), base_url=base_url, headers=hdrs, **kwargs)

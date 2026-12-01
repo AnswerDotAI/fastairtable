@@ -28,9 +28,29 @@ Mode|Behavior
 - `resolve_links=True` batch-replaces linked `rec...` IDs with linked primary-field values
 - Airtable caps requests at 5 req/s per base (30s HTTP 429 lockout); pass custom `transport=` when pacing or 429 retry is needed
 - `sync=True` makes raw REST ops blocking while `Base`/`Table` helpers stay async
+- sandbox (`safepyrun`): only read ops (`GET`/`HEAD` and `POST .../listRecords` against `api.airtable.com`) are allowed by default; write, delete, and upload methods raise `PermissionError` from `pyskills` (not a token scope error) unless explicitly opted in with `allow(...)`
 - Airtable's API cannot delete bases, tables, or fields—only records; confirm before mutating live data
 """
 
+from urllib.parse import urlparse
+
+from fastspec.oapi import OpFunc, SyncOpFunc
+from pyskills import AllowPolicy, allow
+
 from . import AirtableClient, Base, Expr, F, Table, airtable_client, combine_formulas, where_formula
+
+
+class _ReadOnlyAirtablePolicy(AllowPolicy):
+    def __call__(self, obj, args, kwargs, data):
+        u = urlparse(obj.base_url)
+        if u.scheme != 'https' or u.hostname != 'api.airtable.com':
+            raise PermissionError(f"Only https://api.airtable.com is allowed, not {obj.base_url!r}")
+        verb = obj.verb.upper()
+        if verb in ('GET', 'HEAD') or (verb == 'POST' and obj.path == '/v0/{base_id}/{table_id}/listRecords'): return
+        raise PermissionError(f"Read-only Airtable sandbox blocks {verb} {obj.path}")
+
+
+_ro = _ReadOnlyAirtablePolicy()
+allow({OpFunc: [('__call__', _ro)], SyncOpFunc: [('__call__', _ro)]})
 
 __all__ = ['airtable_client', 'AirtableClient', 'Base', 'Table', 'F', 'Expr', 'where_formula', 'combine_formulas']
