@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fastairtable"
+dynamic = ["version"]
+description = "Schema-aware Airtable client and PySkill built on fastspec"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+authors = [{name = "Nathan Cooper", email = "nathanacooper@proton.me"}]
+classifiers = ["Programming Language :: Python :: 3", "Programming Language :: Python :: 3 :: Only"]
+dependencies = [
+    "fastcore>=2.2.23",
+    "fastspec>=0.2.8",
+    "fasttransport>=0.0.2",
+    "pyskills>=0.0.30",
+]
+
+[project.optional-dependencies]
+dev = ["fastship[all]"]
+
+[project.urls]
+Homepage = "https://github.com/AnswerDotAI/fastairtable"
+Documentation = "https://AnswerDotAI.github.io/fastairtable/"
+Repository = "https://github.com/AnswerDotAI/fastairtable"
+Issues = "https://github.com/AnswerDotAI/fastairtable/issues"
+
+[project.entry-points.nbdev]
+fastairtable = "fastairtable._modidx:d"
+
+[project.entry-points.pyskills]
+fastairtable = "fastairtable.skill"
+
+[project.entry-points.fastaudit_import_allow]
+fastairtable = "fastairtable"
+
+[tool.fastship]
+branch = "main"
+
+[tool.setuptools.dynamic]
+version = { attr = "fastairtable.__version__" }
+
+[tool.setuptools.packages.find]
+include = ["fastairtable"]
+
+[tool.chkstyle]
+skip_paths = ["_modidx.py", "spec.py"]
+
+[tool.pytest.ini_options]
+markers = ["slow: live Airtable API tests"]
+pythonpath = ["."]
+addopts = "-m 'not slow'"
