@@ -1,6 +1,6 @@
 "Schema-aware async Python client and PySkill for Airtable built on `fastspec`."
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 from .spec import *
 from .formula import *
